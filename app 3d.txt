@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <title>Rogerio Silva - Designer 3D</title>
+    
+    <link rel="manifest" href='data:application/json,{"name":"Rogerio Silva 3D","short_name":"RS3D","start_url":".","display":"standalone","background_color":"#ffffff","theme_color":"#3b82f6"}'>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/three@0.159.0/build/three.min.js"></script>
+    <script src="https://unpkg.com/three@0.159.0/examples/js/controls/OrbitControls.js"></script>
+
+    <style>
+        body { margin: 0; overflow: hidden; font-family: sans-serif; background: #f3f4f6; }
+        .ui-panel { position: fixed; bottom: 0; left: 0; right: 0; background: white; padding: 20px; border-radius: 20px 20px 0 0; z-index: 100; box-shadow: 0 -5px 15px rgba(0,0,0,0.1); }
+        .header { position: fixed; top: 0; width: 100%; padding: 15px; background: rgba(255,255,255,0.8); backdrop-filter: blur(5px); z-index: 50; border-bottom: 1px solid #ddd; text-align: center; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1 class="font-bold text-blue-600">ROGERIO SILVA <span class="text-gray-400 text-xs">DESIGNER 3D</span></h1>
+    </div>
+
+    <div id="container" style="width: 100vw; height: 100vh;"></div>
+
+    <div class="ui-panel">
+        <div class="grid grid-cols-2 gap-3 mb-4">
+            <input type="number" id="w" placeholder="Largura" class="p-3 bg-gray-100 rounded-lg" value="800">
+            <input type="number" id="h" placeholder="Altura" class="p-3 bg-gray-100 rounded-lg" value="1200">
+        </div>
+        <button onclick="gerar()" class="w-full bg-blue-600 text-white p-4 rounded-xl font-bold">CONSTRUIR MÓVEL</button>
+        <button onclick="exportar()" class="w-full mt-2 text-green-600 font-bold text-sm">ENVIAR VIA WHATSAPP</button>
+    </div>
+
+    <script>
+        let scene, camera, renderer, controls, movel = new THREE.Group();
+        let pecas = [];
+
+        function init() {
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0xf3f4f6);
+            scene.add(movel);
+
+            camera = new THREE.PerspectiveCamera(60, window.innerWidth/window.innerHeight, 1, 5000);
+            camera.position.set(1000, 1000, 1000);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(window.devicePixelRatio);
+            document.getElementById('container').appendChild(renderer.domElement);
+
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            scene.add(new THREE.AmbientLight(0xffffff, 1));
+            scene.add(new THREE.GridHelper(2000, 20));
+
+            animate();
+        }
+
+        function gerar() {
+            movel.clear(); pecas = [];
+            const w = parseInt(document.getElementById('w').value);
+            const h = parseInt(document.getElementById('h').value);
+            
+            const create = (name, w, h, d, x, y, z) => {
+                const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshLambertMaterial({color: 0x8b6f47}));
+                m.position.set(x, y, z);
+                movel.add(m);
+                pecas.push(${name}: ${w}x${h}mm);
+            };
+
+            create("Base", w, 18, 300, 0, -h/2, 0);
+            create("Topo", w, 18, 300, 0, h/2, 0);
+            create("Lateral Esq", 18, h, 300, -w/2, 0, 0);
+            create("Lateral Dir", 18, h, 300, w/2, 0, 0);
+        }
+
+        function exportar() {
+            if(pecas.length === 0) return alert("Crie algo primeiro!");
+            window.open(https://wa.me/?text=*PROJETO ROGERIO SILVA*%0A${pecas.join('%0A')});
+        }
+
+        function animate() { requestAnimationFrame(animate); controls.update(); renderer.render(scene, camera); }
+        init();
+    </script>
+</body>
+</html>
